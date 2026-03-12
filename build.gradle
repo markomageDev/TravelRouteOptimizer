@@ -1,0 +1,94 @@
+import com.github.gradle.node.npm.task.NpmTask
+
+buildscript {
+    repositories { mavenCentral() }
+    dependencies {
+        classpath("org.flywaydb:flyway-mysql:11.13.2")
+    }
+}
+
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.7'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.flywaydb.flyway' version '11.13.2'
+    id 'com.github.node-gradle.node' version '7.0.2'
+}
+
+repositories { mavenCentral() }
+
+def envProps = new Properties()
+def envFile = file(".env")
+if (envFile.exists()) {
+    envFile.withInputStream { envProps.load(it) }
+}
+
+// make it a closure so it captures envProps
+ext.env = { String key, String fallback = null ->
+    System.getenv(key) ?: envProps.getProperty(key) ?: fallback
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation 'org.flywaydb:flyway-core'
+    implementation 'org.flywaydb:flyway-mysql'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.mapstruct:mapstruct:1.5.5.Final'
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+    implementation 'me.paulschwarz:spring-dotenv:4.0.0'
+    compileOnly 'org.projectlombok:lombok'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+    annotationProcessor 'org.projectlombok:lombok'
+    annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.5.Final'
+    implementation 'org.springframework.security:spring-security-crypto'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testRuntimeOnly 'com.h2database:h2'
+}
+
+flyway {
+    url = env("DB_URL", "jdbc:mysql://localhost:3306/touristrouteplanner?createDatabaseIfNotExist=true")
+    user = env("DB_USER", "root")
+    password = env("DB_PASSWORD", "")
+    locations = ['filesystem:src/main/resources/db/migration']
+    cleanDisabled = false
+}
+
+tasks.named('test') { useJUnitPlatform() }
+
+// ---------- Node / Vite frontend build (non-intrusive) ----------
+plugins.apply('com.github.node-gradle.node') // apply without touching your existing plugins block
+
+node {
+    // use a local Node.js for reproducible builds
+    version = '20.19.0'
+    download = true
+    // where your frontend/package.json lives
+    nodeProjectDir = file('frontend')
+}
+
+// Use the plugin's existing "npmInstall" task — do NOT redefine it.
+tasks.register('buildFrontend', NpmTask) {
+    dependsOn(tasks.named('npmInstall'))
+    args = ['run', 'build']
+    workingDir = file('frontend')
+}
+
+// Make sure the built assets are included in the app's resources
+tasks.named('processResources') {
+    dependsOn('buildFrontend')
+    from('frontend/dist') {
+        into 'static'   // ends up under build/resources/main/static/**
+    }
+}
+
+// Ensure bootJar sees the copied assets
+tasks.named('bootJar') {
+    dependsOn('processResources')
+}

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="Route Planner logo">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="32" x2="32" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#34d399"/>
+            <stop offset="1" stop-color="#06b6d4"/>
+        </linearGradient>
+    </defs>
+
+    <!-- Rounded square background -->
+    <rect x="1" y="1" width="30" height="30" rx="6" fill="url(#bg)"/>
+
+    <!-- Extra-curvy S-shaped route:
+         up -> down-right -> up-right -->
+    <path d="M7 24
+           C 7 15, 9 9, 12 11
+           S 17 22, 21 22
+           S 24 10, 25 8"
+          fill="none"
+          stroke="#ffffff"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <!-- Start stop -->
+    <circle cx="7" cy="24" r="2.4" fill="#ffffff" opacity="0.95"/>
+    <circle cx="7" cy="24" r="0.9" fill="#06b6d4"/>
+
+    <!-- End stop -->
+    <circle cx="25" cy="8" r="2.4" fill="#ffffff" opacity="0.95"/>
+    <circle cx="25" cy="8" r="0.9" fill="#0ea5e9"/>
+</svg>

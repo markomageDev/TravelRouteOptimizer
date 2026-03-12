@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    
+  flyway:
+    enabled: false
+    
+  jwt:
+    secret: test-secret-key-for-testing-only-not-for-production-use-minimum-256-bits
+    accessTokenExpiration: 15
+
+ors:
+  base_url: https://api.openrouteservice.org
+  api_key: test-api-key
+

@@ -1,0 +1,513 @@
+.paths-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  padding-top: 116px; /* header height (80px) + extra spacing so content isn't hidden */
+}
+
+/* Fixed distinct header */
+.paths-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  color: white;
+
+  /* make header fixed and visually distinct */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 80px; /* increased height */
+  padding: 0 24px;
+  /* slightly darker purplish gradient (a touch deeper than the page background) */
+  background: linear-gradient(90deg, #4b36b0 0%, #28114d 100%);
+  /* stronger shadow & darker bottom stripe for clearer separation */
+  box-shadow: 0 6px 28px rgba(20, 8, 60, 0.36);
+  border-bottom: 6px solid rgba(0, 0, 0, 0.34);
+  z-index: 1200;
+}
+
+.paths-header h1 {
+  margin: 0;
+  font-size: 1.35rem; /* slightly larger to fit taller header */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Rounded pill logout button with hover color change */
+.logout-btn {
+  background: #ff6b6b; /* warm red */
+  color: white;
+  padding: 8px 14px;
+  border-radius: 20px; /* pill */
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.08s ease;
+  border: none; /* remove white border for cleaner pill */
+  font-weight: 600;
+}
+
+.logout-btn:hover {
+  background: #ff4c4c; /* darker on hover */
+  transform: translateY(-2px);
+}
+
+.logout-btn:active {
+  transform: translateY(0);
+}
+
+/* Ensure the main content doesn't overlap; for very small screens reduce header height slightly */
+@media (max-width: 480px) {
+  .paths-header {
+    height: 68px;
+    padding: 0 12px;
+  }
+  .paths-page {
+    padding-top: 104px; /* adjusted for mobile header height */
+  }
+}
+
+.paths-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.error-message {
+  background: #ff4444;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  animation: shake 0.3s;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
+.create-section {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  margin-bottom: 30px;
+}
+
+.create-section h2 {
+  margin-top: 0;
+  color: #333;
+}
+
+.create-form {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.create-form input,
+.create-form select {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.3s;
+}
+
+.create-form input:focus,
+.create-form select:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.create-form button {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+
+.create-form button:hover:not(:disabled) {
+  background: #5568d3;
+}
+
+.create-form button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.loading,
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  background: white;
+  border-radius: 12px;
+  color: #666;
+}
+
+.empty-state h3 {
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.routes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.route-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.route-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.route-card.optimized {
+  border-left: 4px solid #4caf50;
+}
+
+.route-card.draft {
+  border-left: 4px solid #ff9800;
+}
+
+.route-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(to right, #f8f9fa, #fff);
+  gap: 10px;
+}
+
+.route-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1;
+  cursor: pointer;
+  user-select: none;
+}
+
+.route-header h3 {
+  margin: 0;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.2rem;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: #e0e0e0;
+  color: #666;
+  font-weight: normal;
+}
+
+.optimized .badge {
+  background: #4caf50;
+  color: white;
+}
+
+.draft .badge {
+  background: #ff9800;
+  color: white;
+}
+
+.expand-icon {
+  font-size: 1.2rem;
+  color: #999;
+  transition: transform 0.3s;
+}
+
+.btn-delete-path {
+  background: #ff4444;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  transition: all 0.3s;
+  min-width: 45px;
+}
+
+.btn-delete-path:hover:not(:disabled) {
+  background: #cc0000;
+  transform: scale(1.05);
+}
+
+.btn-delete-path:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.route-body {
+  padding: 20px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.route-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.route-stats span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #555;
+  font-weight: 500;
+}
+
+.segments,
+.locations {
+  margin-bottom: 20px;
+}
+
+.segments h4,
+.locations h4 {
+  color: #333;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+}
+
+.segment,
+.location {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 12px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  transition: background 0.2s;
+}
+
+.segment:hover,
+.location:hover {
+  background: #e9ecef;
+}
+
+.segment-number,
+.location-number {
+  background: #667eea;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.segment-details {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 15px;
+}
+
+.location-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.location-name {
+  color: #333;
+  font-weight: 500;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.segment-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #667eea;
+  font-size: 1.5rem;
+  font-weight: bold;
+  flex-shrink: 0;
+  padding: 0 10px;
+}
+
+.segment-info {
+  color: #666;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  background: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+}
+
+.location {
+  align-items: center;
+}
+
+.location .location-name {
+  flex: 1;
+}
+
+.btn-delete {
+  background: #ff4444;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.btn-delete:hover {
+  background: #cc0000;
+  transform: scale(1.1);
+}
+
+.hint {
+  color: #999;
+  font-style: italic;
+  text-align: center;
+  padding: 20px;
+}
+
+.route-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 8px;
+}
+
+.address-inputs {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  min-width: 300px;
+  flex-wrap: wrap;
+}
+
+.address-inputs input {
+  flex: 1;
+  min-width: 150px;
+  padding: 10px 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.3s;
+}
+
+.address-inputs input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+.route-actions button {
+  background: #667eea;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.3s;
+  white-space: nowrap;
+}
+
+.route-actions button:hover:not(:disabled) {
+  background: #5568d3;
+}
+
+.route-actions button:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+.btn-optimize {
+  background: #4caf50 !important;
+}
+
+.btn-optimize:hover:not(:disabled) {
+  background: #45a049 !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .paths-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .create-form {
+    flex-direction: column;
+  }
+
+  .create-form input,
+  .create-form select,
+  .create-form button {
+    width: 100%;
+  }
+
+  .route-stats {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .address-inputs {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .route-actions {
+    flex-direction: column;
+  }
+
+  .route-actions button {
+    width: 100%;
+  }
+}
