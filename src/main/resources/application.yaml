@@ -22,3 +22,7 @@ spring:
 ors:
   base_url: ${ORS_BASE_URL:https://api.openrouteservice.org}
   api_key: ${ORS_API_KEY:}
+
+makcorps:
+  base_url: ${MAKCORPS_BASE_URL:https://api.makcorps.com}
+  api_key: ${MAKCORPS_API_KEY:}

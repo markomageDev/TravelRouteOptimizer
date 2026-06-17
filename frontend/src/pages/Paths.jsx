@@ -21,9 +21,10 @@ function Paths() {
   const [newLocationAddress, setNewLocationAddress] = useState('');
   const [newLocationLocality, setNewLocationLocality] = useState('');
   const [newLocationCountry, setNewLocationCountry] = useState('');
+  const [searchHotels, setSearchHotels] = useState(false);
   const [addingLocation, setAddingLocation] = useState(false);
   const [optimizing, setOptimizing] = useState(false);
-  const [deletingPath, setDeletingPath] = useState(null); // Track which path is being deleted
+  const [deletingPath, setDeletingPath] = useState(null);
 
   // Ефект завантаження: перевірка авторизації та початкове завантаження маршрутів
   useEffect(() => {
@@ -98,7 +99,8 @@ function Paths() {
         locations: [],
         segments: null,
         totalDistanceMeters: null,
-        totalDurationSeconds: null
+        totalDurationSeconds: null,
+        hotels: null
       }, ...prev]);
 
       setNewRouteName('');
@@ -134,7 +136,8 @@ function Paths() {
         body: JSON.stringify({
           address: newLocationAddress,
           locality: newLocationLocality,
-          country: newLocationCountry
+          country: newLocationCountry,
+          searchHotels: searchHotels
         }),
       });
 
@@ -161,7 +164,8 @@ function Paths() {
             locations: locationSet.locations,
             segments: null,
             totalDistanceMeters: null,
-            totalDurationSeconds: null
+            totalDurationSeconds: null,
+            hotels: null
           };
         }
         // For unoptimized routes, just update locations
@@ -174,6 +178,7 @@ function Paths() {
       setNewLocationAddress('');
       setNewLocationLocality('');
       setNewLocationCountry('');
+      setSearchHotels(false);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -218,7 +223,8 @@ function Paths() {
             locations: locationSet.locations,
             segments: null,
             totalDistanceMeters: null,
-            totalDurationSeconds: null
+            totalDurationSeconds: null,
+            hotels: null
           };
         }
         // For unoptimized routes, just update locations
@@ -457,7 +463,36 @@ function Paths() {
                             ))}
                           </div>
 
-                          <div className="route-actions">
+                          {route.hotels && route.hotels.length > 0 && (
+                            <div className="hotels-section">
+                              <h4>🏨 Hotels in Selected Cities:</h4>
+                              {route.hotels.map((cityHotels, idx) => (
+                                <div key={idx} className="city-hotels">
+                                  <h5>{cityHotels.city}, {cityHotels.country}</h5>
+                                  <div className="hotels-list">
+                                    {cityHotels.hotels.map((hotel, hotelIdx) => (
+                                      <div key={hotelIdx} className="hotel-card">
+                                        <div className="hotel-name">{hotel.name}</div>
+                                        <div className="hotel-info">
+                                          <span>{hotel.city}</span>
+                                          <a
+                                            href={`https://www.google.com/search?q=${encodeURIComponent(hotel.name + ' ' + hotel.city)}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="hotel-link"
+                                          >
+                                            🔗 View Details
+                                          </a>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                           <div className="route-actions">
                             <div className="address-inputs">
                               <input
                                 type="text"
@@ -480,6 +515,17 @@ function Paths() {
                                 onChange={(e) => setNewLocationCountry(e.target.value)}
                                 disabled={addingLocation}
                               />
+                            </div>
+                            <div className="checkbox-group">
+                              <label>
+                                <input
+                                  type="checkbox"
+                                  checked={searchHotels}
+                                  onChange={(e) => setSearchHotels(e.target.checked)}
+                                  disabled={addingLocation}
+                                />
+                                🏨 Search hotels in this city
+                              </label>
                             </div>
                             <button
                               onClick={() => handleAddLocation(route.id, route.locationSetId)}
@@ -507,7 +553,10 @@ function Paths() {
                                 {locations.map((loc, i) => (
                                   <div key={loc.id} className="location">
                                     <span className="location-number">{i + 1}</span>
-                                    <span className="location-name">{loc.fullAddress}</span>
+                                    <span className="location-name">
+                                      {loc.fullAddress}
+                                      {loc.searchHotels && <span className="hotel-indicator" title="Hotels will be searched in this city">🏨</span>}
+                                    </span>
                                     <button
                                       className="btn-delete"
                                       onClick={() => handleDeleteLocation(route.id, route.locationSetId, loc.id)}
@@ -521,7 +570,7 @@ function Paths() {
                             )}
                           </div>
 
-                          <div className="route-actions">
+                           <div className="route-actions">
                             <div className="address-inputs">
                               <input
                                 type="text"
@@ -544,6 +593,17 @@ function Paths() {
                                 onChange={(e) => setNewLocationCountry(e.target.value)}
                                 disabled={addingLocation}
                               />
+                            </div>
+                            <div className="checkbox-group">
+                              <label>
+                                <input
+                                  type="checkbox"
+                                  checked={searchHotels}
+                                  onChange={(e) => setSearchHotels(e.target.checked)}
+                                  disabled={addingLocation}
+                                />
+                                🏨 Search hotels in this city
+                              </label>
                             </div>
                             <button
                               onClick={() => handleAddLocation(route.id, route.locationSetId)}

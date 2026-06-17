@@ -19,6 +19,8 @@ import org.example.touristrouteplanner.models.*;
 import org.example.touristrouteplanner.repositories.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import lombok.extern.slf4j.Slf4j;
+import org.example.touristrouteplanner.dtos.CityHotelsDto;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -29,6 +31,7 @@ import java.util.List;
  * Коментарі українською — короткі пояснення до ключових операцій.
  * Код логіки не змінювався.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PathsService {
@@ -40,6 +43,7 @@ public class PathsService {
     private final PathsSegmentRepository pathsSegmentRepo;
     private final RouteOptimizationService routeOptimizationService;
     private final OpenRouteServiceClient orsClient;
+    private final HotelService hotelService;
     private final LocationSetMapper locationSetMapper;
     private final PathMapper pathMapper;
     private final LocationMapper locationMapper;
@@ -100,6 +104,16 @@ public class PathsService {
             RegisterLocationDto registerLocationDto,
             String username
     ) {
+        return addLocationToPath(pathId, registerLocationDto, username, false);
+    }
+
+    @Transactional
+    public ShowLocationSetDto addLocationToPath(
+            Integer pathId,
+            RegisterLocationDto registerLocationDto,
+            String username,
+            boolean searchHotels
+    ) {
         // Валідуємо власника шляху
         LocationSet locationSet = locationSetRepository.findById(pathId)
                 .orElseThrow(() -> new PathNotFoundException("Path not found"));
@@ -129,7 +143,7 @@ public class PathsService {
                 BigDecimal.valueOf(hit.lon())
         );
 
-        // Якщо така локація відсутня в базі — створюємо нову
+        // Якщо така локація відсутна в базі — створюємо нову
         if(location == null){ // Create a new location if not found
             var newLocation = Location.builder()
                     .address(hit.street() != null && !hit.street().isBlank() ? hit.street() : registerLocationDto.address())
@@ -138,9 +152,15 @@ public class PathsService {
                     .latitude(BigDecimal.valueOf(hit.lat()))
                     .longitude(BigDecimal.valueOf(hit.lon()))
                     .favourite(false)
+                    .searchHotels(searchHotels)
                     .build();
             // Зберігаємо нову локацію
             location = locationRepository.save(newLocation);
+        } else {
+            // Якщо локація вже існує, оновлюємо флаг searchHotels
+            log.info("📍 Location already exists, updating searchHotels flag to: {}", searchHotels);
+            location.setSearchHotels(searchHotels);
+            location = locationRepository.save(location);
         }
 
         // Додаємо ідентифікатор локації до набору і зберігаємо
@@ -223,7 +243,62 @@ public class PathsService {
         var pathDto = toShowPathDtoWithSegments(path);
         // Формуємо DTO з исходного LocationSet (щоб включити деталі локацій)
         var locationSetDto = toShowLocationSetDtoWithLocations(locationSet);
+
+        // Пошук готелів для локацій, де користувач попросив пошук
+        List<CityHotelsDto> hotels = searchHotelsForLocations(locationSet);
+
+        // Якщо знайдено готелі, повертаємо з ними; інакше без
+        if (hotels != null && !hotels.isEmpty()) {
+            log.info("✅ Hotels found for path optimization, returning with hotels data");
+            return PathResponseDto.fromPathWithHotels(pathDto, locationSet.getId(), locationSetDto.locations(), hotels);
+        }
+
         return PathResponseDto.fromPath(pathDto, locationSet.getId(), locationSetDto.locations());
+    }
+
+    /**
+     * Пошук готелів для локацій, які позначені searchHotels=true
+     */
+    private List<CityHotelsDto> searchHotelsForLocations(LocationSet locationSet) {
+        List<CityHotelsDto> allHotels = new ArrayList<>();
+
+        if (locationSet.getLocationIds() == null || locationSet.getLocationIds().isEmpty()) {
+            return allHotels;
+        }
+
+        // Завантажуємо всі локації для цього набору
+        var locations = locationSet.getLocationIds().stream()
+                .map(locationRepository::findById)
+                .filter(opt -> opt.isPresent())
+                .map(opt -> opt.get())
+                .toList();
+
+        log.info("🔍 Searching hotels for {} locations", locations.size());
+
+        // Для кожної локації, де searchHotels=true, шукаємо готелі
+        for (Location location : locations) {
+            if (location.getSearchHotels() != null && location.getSearchHotels()) {
+                log.info("🏨 Searching hotels in: {}", location.getLocality());
+
+                // Шукаємо готелі в цьому місті
+                var hotels = hotelService.searchHotelsInCity(location.getLocality());
+
+                if (hotels != null && !hotels.isEmpty()) {
+                    log.info("✅ Found {} hotels in {}", hotels.size(), location.getLocality());
+                    allHotels.add(new CityHotelsDto(location.getLocality(), location.getCountry(), hotels));
+                } else {
+                    log.warn("⚠️ No hotels found in {}", location.getLocality());
+                }
+            }
+        }
+
+        if (allHotels.isEmpty()) {
+            log.info("ℹ️ No locations marked for hotel search or no hotels found");
+        } else {
+            log.info("✅ Total: {} cities with hotels found", allHotels.size());
+        }
+
+        return allHotels;
     }
 
     @Transactional

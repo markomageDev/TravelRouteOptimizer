@@ -6,6 +6,7 @@ public record ShowLocationDto(
         String locality,
         String country,
         String fullAddress,  // Computed from address, locality, country
-        boolean favourite
+        boolean favourite,
+        boolean searchHotels  // Flag indicating if hotels should be searched for this location
 ) {}
 

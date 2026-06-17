@@ -38,6 +38,9 @@ public class Location {
     @Column(name = "favourite", nullable = false)
     private Boolean favourite = false;
 
+    @Column(name = "search_hotels", nullable = false)
+    private Boolean searchHotels = false;
+
     @OneToMany(mappedBy = "startLocation")
     private Set<PathsSegment> outgoingSegments = new LinkedHashSet<>();
 

@@ -7,6 +7,7 @@ import org.example.touristrouteplanner.models.*;
 import org.example.touristrouteplanner.repositories.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.*;
 
@@ -15,6 +16,7 @@ import java.util.*;
  * Короткі коментарі українською мовою — пояснюють призначення методів і ключових кроків.
  * ВАЖЛИВО: код не змінювався — лише додані коментарі.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RouteOptimizationService {
