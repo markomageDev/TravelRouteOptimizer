@@ -2,9 +2,9 @@ package org.example.touristrouteplanner.controllers;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.example.touristrouteplanner.datastructures.PathResponseDto;
+import org.example.touristrouteplanner.datastructures.response.LocationSetVO;
+import org.example.touristrouteplanner.datastructures.response.PathVO;
 import org.example.touristrouteplanner.datastructures.register.CreateLocationDto;
-import org.example.touristrouteplanner.datastructures.response.ShowLocationSetDto;
 import org.example.touristrouteplanner.datastructures.register.CreatePathDto;
 
 import java.util.List;
@@ -26,13 +26,13 @@ public class PathsController {
     private final JwtService jwtService;
 
     @PostMapping
-    public ResponseEntity<ShowLocationSetDto> createPath(
+    public ResponseEntity<LocationSetVO> createPath(
             @Valid @RequestBody CreatePathDto createPathDto,
             @RequestHeader("Authorization") String authHeader
     ) {
         String username = extractUsernameFromAuthHeader(authHeader);
 
-        ShowLocationSetDto createdPath = pathsService.createPath(
+        LocationSetVO createdPath = pathsService.createPath(
                 createPathDto,
                 username
         );
@@ -58,7 +58,7 @@ public class PathsController {
 
 
     @PostMapping("/{id}/locations")
-    public ResponseEntity<ShowLocationSetDto> addLocationToPath(
+    public ResponseEntity<LocationSetVO> addLocationToPath(
             @PathVariable Integer id,
             @RequestHeader("Authorization") String authHeader,
             @Valid @RequestBody CreateLocationDto createLocationDto
@@ -81,14 +81,14 @@ public class PathsController {
     }
 
     @DeleteMapping("/{id}/locations/{locationId}")
-    public ResponseEntity<ShowLocationSetDto> deleteLocationFromPath(
+    public ResponseEntity<LocationSetVO> deleteLocationFromPath(
             @PathVariable Integer id,
             @PathVariable Integer locationId,
             @RequestHeader("Authorization") String authHeader
     ) {
         String username = extractUsernameFromAuthHeader(authHeader);
 
-        ShowLocationSetDto updatedLocationSet = pathsService.deleteLocationFromPath(
+        LocationSetVO updatedLocationSet = pathsService.deleteLocationFromPath(
                 id,
                 locationId,
                 username
@@ -98,7 +98,7 @@ public class PathsController {
     }
 
     @PostMapping("/{id}/optimize")
-    public ResponseEntity<PathResponseDto> optimizePath(
+    public ResponseEntity<PathVO> optimizePath(
             @PathVariable Integer id,
             @RequestHeader("Authorization") String authHeader
     ) {
@@ -110,7 +110,7 @@ public class PathsController {
     }
 
     @GetMapping
-    public ResponseEntity<List<PathResponseDto>> getAllPaths(
+    public ResponseEntity<List<PathVO>> getAllPaths(
             @RequestHeader("Authorization") String authHeader
     ) {
         String username = extractUsernameFromAuthHeader(authHeader);
@@ -121,7 +121,7 @@ public class PathsController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ShowLocationSetDto> getLocationsInPath(
+    public ResponseEntity<LocationSetVO> getLocationsInPath(
             @PathVariable Integer id,
             @RequestHeader("Authorization") String authHeader
     ) {

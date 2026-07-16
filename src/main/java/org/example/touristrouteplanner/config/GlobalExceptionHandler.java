@@ -1,7 +1,7 @@
 package org.example.touristrouteplanner.config;
 
 import jakarta.persistence.EntityNotFoundException;
-import org.example.touristrouteplanner.datastructures.ErrorResponseDto;
+import org.example.touristrouteplanner.datastructures.dto.ErrorResponseDto;
 import org.example.touristrouteplanner.exceptions.*;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;

@@ -2,9 +2,9 @@ package org.example.touristrouteplanner.datastructures.response;
 
 import java.util.List;
 
-public record ShowLocationSetDto(
+public record LocationSetVO(
         Integer id,
         String name,
-        List<ShowLocationDto> locations
+        List<LocationVO> locations
 ) {}
 

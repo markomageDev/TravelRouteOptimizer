@@ -1,6 +1,6 @@
 package org.example.touristrouteplanner.datastructures.response;
 
-public record ShowLocationDto(
+public record LocationVO(
         Integer id,
         String address,
         String locality,

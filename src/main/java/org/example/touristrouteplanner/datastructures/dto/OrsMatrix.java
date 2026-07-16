@@ -1,4 +1,4 @@
-package org.example.touristrouteplanner.datastructures;
+package org.example.touristrouteplanner.datastructures.dto;
 
 public record OrsMatrix(
         int[][] distances,

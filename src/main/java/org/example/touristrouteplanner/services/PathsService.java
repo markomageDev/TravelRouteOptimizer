@@ -3,9 +3,10 @@ package org.example.touristrouteplanner.services;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.touristrouteplanner.client.OpenRouteServiceClient;
-import org.example.touristrouteplanner.datastructures.*;
+import org.example.touristrouteplanner.datastructures.dto.GeocodeHit;
 import org.example.touristrouteplanner.datastructures.register.*;
-import org.example.touristrouteplanner.datastructures.response.ShowLocationSetDto;
+import org.example.touristrouteplanner.datastructures.response.LocationSetVO;
+import org.example.touristrouteplanner.datastructures.response.PathVO;
 import org.example.touristrouteplanner.datastructures.response.ShowPathDto;
 import org.example.touristrouteplanner.exceptions.UnauthorizedAccessException;
 import org.example.touristrouteplanner.mappers.LocationMapper;
@@ -40,7 +41,7 @@ public class PathsService {
     private final PathSegmentMapper pathSegmentMapper;
 
     @Transactional
-    public ShowLocationSetDto createPath(
+    public LocationSetVO createPath(
             CreatePathDto createPathDto,
             String username
     ) {
@@ -79,7 +80,7 @@ public class PathsService {
     }
 
     @Transactional
-    public ShowLocationSetDto addLocationToPath(
+    public LocationSetVO addLocationToPath(
             Integer pathId,
             CreateLocationDto createLocationDto,
             String username
@@ -128,7 +129,7 @@ public class PathsService {
     }
 
     @Transactional
-    public ShowLocationSetDto deleteLocationFromPath(
+    public LocationSetVO deleteLocationFromPath(
             Integer pathId,
             Integer locationId,
             String username
@@ -149,7 +150,7 @@ public class PathsService {
     }
 
     @Transactional
-    public ShowLocationSetDto getLocationSet(
+    public LocationSetVO getLocationSet(
             Integer pathId,
             String username
     ) {
@@ -164,7 +165,7 @@ public class PathsService {
     }
 
     @Transactional
-    public PathResponseDto optimizePath(
+    public PathVO optimizePath(
             Integer locationSetId,
             String username
     ) {
@@ -188,12 +189,12 @@ public class PathsService {
         var pathDto = toShowPathDtoWithSegments(path);
         var locationSetDto = toShowLocationSetDtoWithLocations(locationSet);
 
-        return PathResponseDto.fromPath(pathDto, locationSet.getId(), locationSetDto.locations());
+        return PathVO.fromPath(pathDto, locationSet.getId(), locationSetDto.locations());
     }
 
     @Transactional
-    public List<PathResponseDto> getAllPaths(String username) {
-        List<PathResponseDto> routes = new ArrayList<>();
+    public List<PathVO> getAllPaths(String username) {
+        List<PathVO> routes = new ArrayList<>();
 
         List<Path> paths = pathsRepository.findAllByUserUsername(username);
         List<LocationSet> locationSets = locationSetRepository.findAllByUserUsername(username);
@@ -211,22 +212,22 @@ public class PathsService {
             if (correspondingPath != null) {
                 var pathDto = toShowPathDtoWithSegments(correspondingPath);
                 var locationSetDto = toShowLocationSetDtoWithLocations(locationSet);
-                routes.add(PathResponseDto.fromPath(pathDto, locationSet.getId(), locationSetDto.locations()));
+                routes.add(PathVO.fromPath(pathDto, locationSet.getId(), locationSetDto.locations()));
             }
             else {
                 var locationSetDto = toShowLocationSetDtoWithLocations(locationSet);
-                routes.add(PathResponseDto.fromLocationSet(locationSetDto, locationSet.getTravelMode()));
+                routes.add(PathVO.fromLocationSet(locationSetDto, locationSet.getTravelMode()));
             }
         }
 
         return routes;
     }
 
-    private ShowLocationSetDto toShowLocationSetDtoWithLocations(LocationSet locationSet) {
+    private LocationSetVO toShowLocationSetDtoWithLocations(LocationSet locationSet) {
         var dto = locationSetMapper.toShowLocationSetDto(locationSet);
 
         if (locationSet.getLocationIds() == null || locationSet.getLocationIds().isEmpty()) {
-            return new ShowLocationSetDto(dto.id(), dto.name(), List.of());
+            return new LocationSetVO(dto.id(), dto.name(), List.of());
         }
 
         var locations = locationSet.getLocationIds().stream()
@@ -236,7 +237,7 @@ public class PathsService {
                 .map(locationMapper::toShowLocationDto)
                 .toList();
 
-        return new ShowLocationSetDto(dto.id(), dto.name(), locations);
+        return new LocationSetVO(dto.id(), dto.name(), locations);
     }
 
     private ShowPathDto toShowPathDtoWithSegments(Path path) {
@@ -244,7 +245,7 @@ public class PathsService {
 
         if (path.getOrderPathSegIds() == null || path.getOrderPathSegIds().isEmpty()) {
             return new ShowPathDto(
-                    dto.id(), dto.showUserDto(), dto.name(), dto.travelMode(),
+                    dto.id(), dto.userVO(), dto.name(), dto.travelMode(),
                     dto.isFavourite(), dto.totalDistanceMeters(), dto.totalDurationSeconds(),
                     List.of()
             );
@@ -261,7 +262,7 @@ public class PathsService {
                 .toList();
 
         return new ShowPathDto(
-                dto.id(), dto.showUserDto(), dto.name(), dto.travelMode(),
+                dto.id(), dto.userVO(), dto.name(), dto.travelMode(),
                 dto.isFavourite(), dto.totalDistanceMeters(), dto.totalDurationSeconds(),
                 segments
         );

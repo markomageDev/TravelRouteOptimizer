@@ -2,11 +2,10 @@ package org.example.touristrouteplanner.services;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.example.touristrouteplanner.client.OpenRouteServiceClient;
-import org.example.touristrouteplanner.datastructures.*;
 import org.example.touristrouteplanner.datastructures.register.*;
-import org.example.touristrouteplanner.datastructures.response.ShowLocationDto;
-import org.example.touristrouteplanner.datastructures.response.ShowLocationSetDto;
-import org.example.touristrouteplanner.datastructures.response.ShowPathDto;
+import org.example.touristrouteplanner.datastructures.response.LocationSetVO;
+import org.example.touristrouteplanner.datastructures.response.PathVO;
+import org.example.touristrouteplanner.datastructures.response.LocationVO;
 import org.example.touristrouteplanner.exceptions.*;
 import org.example.touristrouteplanner.mappers.*;
 import org.example.touristrouteplanner.models.*;
@@ -203,11 +202,11 @@ class PathsServiceTest {
             return set;
         });
         when(locationSetMapper.toShowLocationSetDto(any())).thenReturn(
-                new ShowLocationSetDto(1, "New Trip", List.of())
+                new LocationSetVO(1, "New Trip", List.of())
         );
 
         // Act
-        ShowLocationSetDto result = pathsService.createPath(createPathDto, "testuser");
+        LocationSetVO result = pathsService.createPath(createPathDto, "testuser");
 
         // Assert
         assertNotNull(result);
@@ -274,17 +273,17 @@ class PathsServiceTest {
         when(locationRepository.findById(1)).thenReturn(Optional.of(loc1));
         when(locationRepository.findById(2)).thenReturn(Optional.of(loc2));
         when(locationSetMapper.toShowLocationSetDto(any())).thenReturn(
-                new ShowLocationSetDto(1, "Trip", List.of())
+                new LocationSetVO(1, "Trip", List.of())
         );
         when(locationMapper.toShowLocationDto(loc1)).thenReturn(
-                new ShowLocationDto(1, "Loc 1", "City", "Country", null, false)
+                new LocationVO(1, "Loc 1", "City", "Country", null, false)
         );
         when(locationMapper.toShowLocationDto(loc2)).thenReturn(
-                new ShowLocationDto(2, "Loc 2", "City", "Country", null, false)
+                new LocationVO(2, "Loc 2", "City", "Country", null, false)
         );
 
         // Act
-        ShowLocationSetDto result = pathsService.getLocationSet(1, "testuser");
+        LocationSetVO result = pathsService.getLocationSet(1, "testuser");
 
         // Assert - цикл обробки локацій (ЦИКЛ 1)
         assertNotNull(result);
@@ -307,11 +306,11 @@ class PathsServiceTest {
         when(pathsRepository.findAllByUserUsername("testuser")).thenReturn(List.of());
         when(locationSetRepository.findAllByUserUsername("testuser")).thenReturn(List.of(locationSet));
         when(locationSetMapper.toShowLocationSetDto(locationSet)).thenReturn(
-                new ShowLocationSetDto(1, "Non-optimized Trip", List.of())
+                new LocationSetVO(1, "Non-optimized Trip", List.of())
         );
 
         // Act
-        List<PathResponseDto> results = pathsService.getAllPaths("testuser");
+        List<PathVO> results = pathsService.getAllPaths("testuser");
 
         // Assert
         assertNotNull(results);
@@ -328,7 +327,7 @@ class PathsServiceTest {
         when(locationSetRepository.findAllByUserUsername("testuser")).thenReturn(List.of());
 
         // Act
-        List<PathResponseDto> results = pathsService.getAllPaths("testuser");
+        List<PathVO> results = pathsService.getAllPaths("testuser");
 
         // Assert
         assertNotNull(results);
@@ -352,11 +351,11 @@ class PathsServiceTest {
         when(locationSetRepository.save(any(LocationSet.class))).thenReturn(locationSet);
         doNothing().when(pathsRepository).deleteAllByLocationSetId(1);
         when(locationSetMapper.toShowLocationSetDto(any())).thenReturn(
-                new ShowLocationSetDto(1, "Trip", List.of())
+                new LocationSetVO(1, "Trip", List.of())
         );
 
         // Act
-        ShowLocationSetDto result = pathsService.deleteLocationFromPath(1, 1, "testuser");
+        LocationSetVO result = pathsService.deleteLocationFromPath(1, 1, "testuser");
 
         // Assert
         assertNotNull(result);

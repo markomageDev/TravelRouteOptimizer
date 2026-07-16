@@ -1,4 +1,4 @@
-package org.example.touristrouteplanner.datastructures;
+package org.example.touristrouteplanner.datastructures.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 

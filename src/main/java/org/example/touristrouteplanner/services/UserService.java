@@ -4,7 +4,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.example.touristrouteplanner.datastructures.auth.LoginUserDto;
 import org.example.touristrouteplanner.datastructures.auth.RegisterUserDto;
-import org.example.touristrouteplanner.datastructures.response.ShowUserDto;
+import org.example.touristrouteplanner.datastructures.response.UserVO;
 import org.example.touristrouteplanner.exceptions.AuthenticationFailedException;
 import org.example.touristrouteplanner.exceptions.UserAlreadyExistsException;
 import org.example.touristrouteplanner.mappers.UserMapper;
@@ -53,11 +53,11 @@ public class UserService {
         return jwtService.generate(user.getUsername());
     }
 
-    public ShowUserDto getByUsername(String username) {
+    public UserVO getByUsername(String username) {
         return me(username);
     }
 
-    public ShowUserDto me(String username) {
+    public UserVO me(String username) {
         User user = userRepository.findByUsername(username);
         if (user == null) {
             throw new AuthenticationFailedException("user not found");

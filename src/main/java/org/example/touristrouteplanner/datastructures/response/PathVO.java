@@ -1,8 +1,5 @@
-package org.example.touristrouteplanner.datastructures;
+package org.example.touristrouteplanner.datastructures.response;
 
-import org.example.touristrouteplanner.datastructures.response.ShowLocationDto;
-import org.example.touristrouteplanner.datastructures.response.ShowLocationSetDto;
-import org.example.touristrouteplanner.datastructures.response.ShowPathDto;
 import org.example.touristrouteplanner.models.PathType;
 
 import java.util.List;
@@ -10,20 +7,20 @@ import java.util.List;
 /**
  * Unified response for both unoptimized LocationSets and optimized Paths
  */
-public record PathResponseDto(
+public record PathVO(
         Integer id,
         String name,
         PathType travelMode,
         boolean isOptimized,
         Integer locationSetId,
-        List<ShowLocationDto> locations,
+        List<LocationVO> locations,
         Integer totalDistanceMeters,
         Integer totalDurationSeconds,
-        List<PathSegmentDto> segments
+        List<PathSegmentVO> segments
 ) {
     // Constructor for unoptimized LocationSet
-    public static PathResponseDto fromLocationSet(ShowLocationSetDto locationSet, PathType travelMode) {
-        return new PathResponseDto(
+    public static PathVO fromLocationSet(LocationSetVO locationSet, PathType travelMode) {
+        return new PathVO(
                 locationSet.id(),
                 locationSet.name(),
                 travelMode,
@@ -37,8 +34,8 @@ public record PathResponseDto(
     }
 
     // Constructor for optimized Path
-    public static PathResponseDto fromPath(ShowPathDto path, Integer locationSetId, List<ShowLocationDto> locations) {
-        return new PathResponseDto(
+    public static PathVO fromPath(ShowPathDto path, Integer locationSetId, List<LocationVO> locations) {
+        return new PathVO(
                 path.id(),
                 path.name(),
                 path.travelMode(),

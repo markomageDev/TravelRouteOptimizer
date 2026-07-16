@@ -2,7 +2,7 @@ package org.example.touristrouteplanner.services;
 
 import org.example.touristrouteplanner.datastructures.auth.LoginUserDto;
 import org.example.touristrouteplanner.datastructures.auth.RegisterUserDto;
-import org.example.touristrouteplanner.datastructures.response.ShowUserDto;
+import org.example.touristrouteplanner.datastructures.response.UserVO;
 import org.example.touristrouteplanner.exceptions.AuthenticationFailedException;
 import org.example.touristrouteplanner.exceptions.UserAlreadyExistsException;
 import org.example.touristrouteplanner.mappers.UserMapper;
@@ -42,7 +42,7 @@ class UserServiceTest {
     private RegisterUserDto registerUserDto;
     private LoginUserDto loginUserDto;
     private User testUser;
-    private ShowUserDto showUserDto;
+    private UserVO userVO;
 
     @BeforeEach
     void setUp() {
@@ -57,7 +57,7 @@ class UserServiceTest {
                 .password("encodedPassword123")
                 .build();
 
-        showUserDto = new ShowUserDto(1, "test@example.com", "testuser");
+        userVO = new UserVO(1, "test@example.com", "testuser");
     }
 
     @Test
@@ -122,10 +122,10 @@ class UserServiceTest {
     void testGetByUsernameSuccessfully() {
         // Arrange
         when(userRepository.findByUsername("testuser")).thenReturn(testUser);
-        when(userMapper.toShowUserDto(testUser)).thenReturn(showUserDto);
+        when(userMapper.toShowUserDto(testUser)).thenReturn(userVO);
 
         // Act
-        ShowUserDto result = userService.getByUsername("testuser");
+        UserVO result = userService.getByUsername("testuser");
 
         // Assert
         assertNotNull(result);
@@ -148,10 +148,10 @@ class UserServiceTest {
     void testMeSuccessfully() {
         // Arrange
         when(userRepository.findByUsername("testuser")).thenReturn(testUser);
-        when(userMapper.toShowUserDto(testUser)).thenReturn(showUserDto);
+        when(userMapper.toShowUserDto(testUser)).thenReturn(userVO);
 
         // Act
-        ShowUserDto result = userService.me("testuser");
+        UserVO result = userService.me("testuser");
 
         // Assert
         assertNotNull(result);
@@ -188,13 +188,13 @@ class UserServiceTest {
             return u;
         });
         when(userMapper.toShowUserDto(any(User.class))).thenReturn(
-                new ShowUserDto(2, "test@newuser.com", "newuser")
+                new UserVO(2, "test@newuser.com", "newuser")
         );
 
         RegisterUserDto dto = new RegisterUserDto("test@newuser.com", "newuser", "password123");
 
         // Act
-        ShowUserDto result = userService.register(dto);
+        UserVO result = userService.register(dto);
 
         // Assert
         assertNotNull(result);
@@ -268,10 +268,10 @@ class UserServiceTest {
         // Scenario 1: Find existing user
         when(userRepository.findByUsername("user1")).thenReturn(testUser);
         when(userMapper.toShowUserDto(testUser)).thenReturn(
-                new ShowUserDto(1, "test@example.com", "testuser")
+                new UserVO(1, "test@example.com", "testuser")
         );
 
-        ShowUserDto result = userService.getByUsername("user1");
+        UserVO result = userService.getByUsername("user1");
         assertNotNull(result);
 
         // Scenario 2: User not found
@@ -289,10 +289,10 @@ class UserServiceTest {
     void testGetByUsernameDataFlow() {
         // Arrange
         when(userRepository.findByUsername("testuser")).thenReturn(testUser);
-        when(userMapper.toShowUserDto(testUser)).thenReturn(showUserDto);
+        when(userMapper.toShowUserDto(testUser)).thenReturn(userVO);
 
         // Act
-        ShowUserDto result = userService.getByUsername("testuser");
+        UserVO result = userService.getByUsername("testuser");
 
         // Assert
         assertNotNull(result);

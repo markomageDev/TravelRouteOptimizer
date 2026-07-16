@@ -1,4 +1,4 @@
-package org.example.touristrouteplanner.datastructures;
+package org.example.touristrouteplanner.datastructures.dto;
 
 /**
  * Represents a geocoding result from Pelias with structured address components

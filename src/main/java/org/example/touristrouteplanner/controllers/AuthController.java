@@ -4,7 +4,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.example.touristrouteplanner.datastructures.auth.JwtResponseDto;
 import org.example.touristrouteplanner.datastructures.auth.LoginUserDto;
-import org.example.touristrouteplanner.datastructures.response.ShowUserDto;
+import org.example.touristrouteplanner.datastructures.response.UserVO;
 import org.example.touristrouteplanner.datastructures.auth.RegisterUserDto;
 import org.example.touristrouteplanner.security.JwtService;
 import org.example.touristrouteplanner.exceptions.AuthenticationFailedException;
@@ -12,8 +12,6 @@ import org.example.touristrouteplanner.services.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RequiredArgsConstructor
 @RestController
@@ -44,7 +42,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ShowUserDto> getCurrentUser(
+    public ResponseEntity<UserVO> getCurrentUser(
             @RequestHeader("Authorization") String authHeader
     ) {
         String username = extractUsernameFromAuthHeader(authHeader);

@@ -2,9 +2,9 @@ package org.example.touristrouteplanner.client;
 
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.example.touristrouteplanner.datastructures.GeocodeHit;
-import org.example.touristrouteplanner.datastructures.Leg;
-import org.example.touristrouteplanner.datastructures.OrsMatrix;
+import org.example.touristrouteplanner.datastructures.dto.GeocodeHit;
+import org.example.touristrouteplanner.datastructures.dto.Leg;
+import org.example.touristrouteplanner.datastructures.dto.OrsMatrix;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;

@@ -7,7 +7,7 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring", uses = {UserMapper.class})
 public interface PathMapper {
-    @Mapping(source = "user", target = "showUserDto")
+    @Mapping(source = "user", target = "userVO")
     @Mapping(target = "segments", ignore = true)
     ShowPathDto toShowPathDto(Path path);
 }
