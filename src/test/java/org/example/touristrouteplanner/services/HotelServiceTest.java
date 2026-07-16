@@ -1,8 +1,5 @@
 package org.example.touristrouteplanner.services;
 
-import org.example.touristrouteplanner.client.MakcorpsClient;
-import org.example.touristrouteplanner.dtos.HotelDto;
-import org.example.touristrouteplanner.dtos.HotelsResponseDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

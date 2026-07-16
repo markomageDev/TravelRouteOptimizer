@@ -1,6 +1,6 @@
 package org.example.touristrouteplanner.mappers;
 
-import org.example.touristrouteplanner.dtos.records.ShowLocationSetDto;
+import org.example.touristrouteplanner.datastructures.response.ShowLocationSetDto;
 import org.example.touristrouteplanner.models.LocationSet;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

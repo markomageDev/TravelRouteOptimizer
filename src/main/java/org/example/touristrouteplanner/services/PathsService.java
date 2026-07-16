@@ -1,10 +1,11 @@
-// PathsService.java (full replacement)
 package org.example.touristrouteplanner.services;
 
 import lombok.RequiredArgsConstructor;
 import org.example.touristrouteplanner.client.OpenRouteServiceClient;
-import org.example.touristrouteplanner.dtos.CreatePathDto;
-import org.example.touristrouteplanner.dtos.records.*;
+import org.example.touristrouteplanner.datastructures.*;
+import org.example.touristrouteplanner.datastructures.register.*;
+import org.example.touristrouteplanner.datastructures.response.ShowLocationSetDto;
+import org.example.touristrouteplanner.datastructures.response.ShowPathDto;
 import org.example.touristrouteplanner.exceptions.IllegalAddressException;
 import org.example.touristrouteplanner.exceptions.DuplicatePathNameException;
 import org.example.touristrouteplanner.exceptions.UserNotFoundException;
@@ -20,7 +21,6 @@ import org.example.touristrouteplanner.repositories.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.extern.slf4j.Slf4j;
-import org.example.touristrouteplanner.dtos.CityHotelsDto;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -38,7 +38,6 @@ public class PathsService {
     private final PathsSegmentRepository pathsSegmentRepo;
     private final RouteOptimizationService routeOptimizationService;
     private final OpenRouteServiceClient orsClient;
-    private final HotelService hotelService;
     private final LocationSetMapper locationSetMapper;
     private final PathMapper pathMapper;
     private final LocationMapper locationMapper;
@@ -49,7 +48,7 @@ public class PathsService {
             CreatePathDto createPathDto,
             String username
     ) {
-        if (locationSetRepository.existsByNameAndUserUsername(createPathDto.getName(), username)) {
+        if (locationSetRepository.existsByNameAndUserUsername(createPathDto.name(), username)) {
             throw new DuplicatePathNameException("Path with this name already exists");
         }
 
@@ -58,11 +57,11 @@ public class PathsService {
             throw new UserNotFoundException("User not found");
         }
 
-        var travelMode = PathType.valueOf(createPathDto.getTravelMode().toUpperCase());
+        var travelMode = PathType.valueOf(createPathDto.travelMode().toUpperCase());
 
         LocationSet locationSet = LocationSet.builder()
                 .user(user)
-                .name(createPathDto.getName())
+                .name(createPathDto.name())
                 .travelMode(travelMode)
                 .locationIds(new ArrayList<>())
                 .build();
@@ -86,16 +85,16 @@ public class PathsService {
     @Transactional
     public ShowLocationSetDto addLocationToPath(
             Integer pathId,
-            RegisterLocationDto registerLocationDto,
+            CreateLocationDto createLocationDto,
             String username
     ) {
-        return addLocationToPath(pathId, registerLocationDto, username, false);
+        return addLocationToPath(pathId, createLocationDto, username, false);
     }
 
     @Transactional
     public ShowLocationSetDto addLocationToPath(
             Integer pathId,
-            RegisterLocationDto registerLocationDto,
+            CreateLocationDto createLocationDto,
             String username,
             boolean searchHotels
     ) {
@@ -109,12 +108,12 @@ public class PathsService {
         pathsRepository.deleteAllByLocationSetId(pathId);
 
         GeocodeHit hit = orsClient.geocodeStructured(
-                registerLocationDto.address(),
-                registerLocationDto.locality(),
-                registerLocationDto.country()
+                createLocationDto.address(),
+                createLocationDto.locality(),
+                createLocationDto.country()
         );
         if (hit == null) {
-            throw new IllegalAddressException("Could not geocode address: " + registerLocationDto.address() + ", " + registerLocationDto.locality() + ", " + registerLocationDto.country());
+            throw new IllegalAddressException("Could not geocode address: " + createLocationDto.address() + ", " + createLocationDto.locality() + ", " + createLocationDto.country());
         }
 
         var location = locationRepository.findByLatitudeAndLongitude(
@@ -124,9 +123,9 @@ public class PathsService {
 
         if(location == null){ // Create a new location if not found
             var newLocation = Location.builder()
-                    .address(hit.street() != null && !hit.street().isBlank() ? hit.street() : registerLocationDto.address())
-                    .locality(hit.locality() != null && !hit.locality().isBlank() ? hit.locality() : registerLocationDto.locality())
-                    .country(hit.country() != null && !hit.country().isBlank() ? hit.country() : registerLocationDto.country())
+                    .address(hit.street() != null && !hit.street().isBlank() ? hit.street() : createLocationDto.address())
+                    .locality(hit.locality() != null && !hit.locality().isBlank() ? hit.locality() : createLocationDto.locality())
+                    .country(hit.country() != null && !hit.country().isBlank() ? hit.country() : createLocationDto.country())
                     .latitude(BigDecimal.valueOf(hit.lat()))
                     .longitude(BigDecimal.valueOf(hit.lon()))
                     .favourite(false)
@@ -206,53 +205,7 @@ public class PathsService {
         var pathDto = toShowPathDtoWithSegments(path);
         var locationSetDto = toShowLocationSetDtoWithLocations(locationSet);
 
-        List<CityHotelsDto> hotels = searchHotelsForLocations(locationSet);
-
-        if (hotels != null && !hotels.isEmpty()) {
-            log.info("✅ Hotels found for path optimization, returning with hotels data");
-            return PathResponseDto.fromPathWithHotels(pathDto, locationSet.getId(), locationSetDto.locations(), hotels);
-        }
-
         return PathResponseDto.fromPath(pathDto, locationSet.getId(), locationSetDto.locations());
-    }
-
-    private List<CityHotelsDto> searchHotelsForLocations(LocationSet locationSet) {
-        List<CityHotelsDto> allHotels = new ArrayList<>();
-
-        if (locationSet.getLocationIds() == null || locationSet.getLocationIds().isEmpty()) {
-            return allHotels;
-        }
-
-        var locations = locationSet.getLocationIds().stream()
-                .map(locationRepository::findById)
-                .filter(opt -> opt.isPresent())
-                .map(opt -> opt.get())
-                .toList();
-
-        log.info("🔍 Searching hotels for {} locations", locations.size());
-
-        for (Location location : locations) {
-            if (location.getSearchHotels() != null && location.getSearchHotels()) {
-                log.info("🏨 Searching hotels in: {}", location.getLocality());
-
-                var hotels = hotelService.searchHotelsInCity(location.getLocality());
-
-                if (hotels != null && !hotels.isEmpty()) {
-                    log.info("✅ Found {} hotels in {}", hotels.size(), location.getLocality());
-                    allHotels.add(new CityHotelsDto(location.getLocality(), location.getCountry(), hotels));
-                } else {
-                    log.warn("⚠️ No hotels found in {}", location.getLocality());
-                }
-            }
-        }
-
-        if (allHotels.isEmpty()) {
-            log.info("ℹ️ No locations marked for hotel search or no hotels found");
-        } else {
-            log.info("✅ Total: {} cities with hotels found", allHotels.size());
-        }
-
-        return allHotels;
     }
 
     @Transactional

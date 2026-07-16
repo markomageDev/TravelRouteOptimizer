@@ -1,9 +1,11 @@
 package org.example.touristrouteplanner.services;
 
 import org.example.touristrouteplanner.client.OpenRouteServiceClient;
-import org.example.touristrouteplanner.dtos.CreatePathDto;
-import org.example.touristrouteplanner.dtos.HotelDto;
-import org.example.touristrouteplanner.dtos.records.*;
+import org.example.touristrouteplanner.datastructures.*;
+import org.example.touristrouteplanner.datastructures.register.*;
+import org.example.touristrouteplanner.datastructures.response.ShowLocationDto;
+import org.example.touristrouteplanner.datastructures.response.ShowLocationSetDto;
+import org.example.touristrouteplanner.datastructures.response.ShowPathDto;
 import org.example.touristrouteplanner.exceptions.*;
 import org.example.touristrouteplanner.mappers.*;
 import org.example.touristrouteplanner.models.*;
@@ -15,7 +17,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -84,9 +85,7 @@ class PathsServiceTest {
                 .password("encodedPassword")
                 .build();
 
-        createPathDto = new CreatePathDto();
-        createPathDto.setName("Paris Trip");
-        createPathDto.setTravelMode("DRIVING");
+        createPathDto = new CreatePathDto("Paris Trip", "DRIVING");
     }
 
     @Test
@@ -195,9 +194,7 @@ class PathsServiceTest {
     @Test
     void testCreatePathSuccessfully() {
         // Arrange
-        CreatePathDto createPathDto = new CreatePathDto();
-        createPathDto.setName("New Trip");
-        createPathDto.setTravelMode("WALKING");
+        CreatePathDto createPathDto = new CreatePathDto("New Trip", "WALKING");
 
         when(locationSetRepository.existsByNameAndUserUsername("New Trip", "testuser"))
                 .thenReturn(false);
@@ -248,7 +245,7 @@ class PathsServiceTest {
                 .name("Other Trip")
                 .build();
 
-        RegisterLocationDto locationDto = new RegisterLocationDto(
+        CreateLocationDto locationDto = new CreateLocationDto(
                 "Paris", "France", "75001"
         );
 

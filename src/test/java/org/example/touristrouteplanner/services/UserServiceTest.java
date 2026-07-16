@@ -1,8 +1,8 @@
 package org.example.touristrouteplanner.services;
 
-import org.example.touristrouteplanner.dtos.LoginUserDto;
-import org.example.touristrouteplanner.dtos.RegisterUserDto;
-import org.example.touristrouteplanner.dtos.records.ShowUserDto;
+import org.example.touristrouteplanner.datastructures.auth.LoginUserDto;
+import org.example.touristrouteplanner.datastructures.auth.RegisterUserDto;
+import org.example.touristrouteplanner.datastructures.response.ShowUserDto;
 import org.example.touristrouteplanner.exceptions.AuthenticationFailedException;
 import org.example.touristrouteplanner.exceptions.UserAlreadyExistsException;
 import org.example.touristrouteplanner.mappers.UserMapper;

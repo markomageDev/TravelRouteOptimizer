@@ -1,8 +1,8 @@
-package org.example.touristrouteplanner.dtos.records;
+package org.example.touristrouteplanner.datastructures.register;
 
 import jakarta.validation.constraints.NotBlank;
 
-public record RegisterLocationWithHotelsDto(
+public record CreateLocationDto(
         @NotBlank(message = "Address cannot be blank")
         String address,
 
@@ -10,9 +10,6 @@ public record RegisterLocationWithHotelsDto(
         String locality,
 
         @NotBlank(message = "Country cannot be blank")
-        String country,
-        
-        boolean searchHotels
+        String country
 ) {
 }
-

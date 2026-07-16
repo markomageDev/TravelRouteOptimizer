@@ -1,4 +1,4 @@
-package org.example.touristrouteplanner.dtos.records;
+package org.example.touristrouteplanner.datastructures.response;
 
 public record ShowLocationDto(
         Integer id,
@@ -6,7 +6,5 @@ public record ShowLocationDto(
         String locality,
         String country,
         String fullAddress,  // Computed from address, locality, country
-        boolean favourite,
-        boolean searchHotels  // Flag indicating if hotels should be searched for this location
+        boolean favourite
 ) {}
-

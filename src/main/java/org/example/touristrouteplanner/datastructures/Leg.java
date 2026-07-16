@@ -1,3 +1,3 @@
-package org.example.touristrouteplanner.dtos.records;
+package org.example.touristrouteplanner.datastructures;
 
 public record Leg(int distanceMeters, int durationSeconds) {}

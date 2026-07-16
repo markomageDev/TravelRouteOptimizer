@@ -1,6 +1,6 @@
 package org.example.touristrouteplanner.config;
 
-import org.example.touristrouteplanner.dtos.ErrorDto;
+import org.example.touristrouteplanner.datastructures.ErrorResponseDto;
 import org.example.touristrouteplanner.exceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

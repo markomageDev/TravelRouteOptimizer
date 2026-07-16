@@ -1,4 +1,4 @@
-package org.example.touristrouteplanner.dtos.records;
+package org.example.touristrouteplanner.datastructures;
 
 /**
  * Represents a geocoding result from Pelias with structured address components
@@ -10,4 +10,5 @@ public record GeocodeHit(
         String locality,
         String country,
         String gid
-) {}
+) {
+}

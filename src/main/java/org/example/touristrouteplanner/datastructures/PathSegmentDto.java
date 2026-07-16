@@ -1,5 +1,6 @@
-package org.example.touristrouteplanner.dtos.records;
+package org.example.touristrouteplanner.datastructures;
 
+import org.example.touristrouteplanner.datastructures.response.ShowLocationDto;
 import org.example.touristrouteplanner.models.PathType;
 
 public record PathSegmentDto(

@@ -1,4 +1,4 @@
-package org.example.touristrouteplanner.dtos.records;
+package org.example.touristrouteplanner.datastructures.response;
 
 import java.util.List;
 

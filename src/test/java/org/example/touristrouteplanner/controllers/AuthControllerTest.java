@@ -1,7 +1,7 @@
 package org.example.touristrouteplanner.controllers;
 
-import org.example.touristrouteplanner.dtos.LoginUserDto;
-import org.example.touristrouteplanner.dtos.RegisterUserDto;
+import org.example.touristrouteplanner.datastructures.auth.LoginUserDto;
+import org.example.touristrouteplanner.datastructures.auth.RegisterUserDto;
 import org.example.touristrouteplanner.exceptions.AuthenticationFailedException;
 import org.example.touristrouteplanner.security.JwtService;
 import org.example.touristrouteplanner.services.UserService;

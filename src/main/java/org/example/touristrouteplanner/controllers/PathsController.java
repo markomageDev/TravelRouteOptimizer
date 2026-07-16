@@ -2,11 +2,10 @@ package org.example.touristrouteplanner.controllers;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
-import org.example.touristrouteplanner.dtos.records.RegisterLocationDto;
-import org.example.touristrouteplanner.dtos.records.RegisterLocationWithHotelsDto;
-import org.example.touristrouteplanner.dtos.records.PathResponseDto;
-import org.example.touristrouteplanner.dtos.records.ShowLocationSetDto;
-import org.example.touristrouteplanner.dtos.CreatePathDto;
+import org.example.touristrouteplanner.datastructures.PathResponseDto;
+import org.example.touristrouteplanner.datastructures.register.CreateLocationDto;
+import org.example.touristrouteplanner.datastructures.response.ShowLocationSetDto;
+import org.example.touristrouteplanner.datastructures.register.CreatePathDto;
 
 import java.util.List;
 import org.example.touristrouteplanner.exceptions.AuthenticationFailedException;
@@ -62,11 +61,11 @@ public class PathsController {
     public ResponseEntity<ShowLocationSetDto> addLocationToPath(
             @PathVariable Integer id,
             @RequestHeader("Authorization") String authHeader,
-            @Valid @RequestBody RegisterLocationWithHotelsDto registerLocationWithHotelsDto
+            @Valid @RequestBody RegisterLocationDto registerLocationWithHotelsDto
     ) {
         String username = extractUsernameFromAuthHeader(authHeader);
 
-        var registerLocationDto = new RegisterLocationDto(
+        var registerLocationDto = new CreateLocationDto(
                 registerLocationWithHotelsDto.address(),
                 registerLocationWithHotelsDto.locality(),
                 registerLocationWithHotelsDto.country()

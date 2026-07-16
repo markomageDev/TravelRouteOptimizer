@@ -2,11 +2,13 @@ package org.example.touristrouteplanner.controllers;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.example.touristrouteplanner.dtos.*;
-import org.example.touristrouteplanner.dtos.records.ShowUserDto;
+import org.example.touristrouteplanner.datastructures.auth.LoginUserDto;
+import org.example.touristrouteplanner.datastructures.response.ShowUserDto;
+import org.example.touristrouteplanner.datastructures.auth.RegisterUserDto;
 import org.example.touristrouteplanner.security.JwtService;
 import org.example.touristrouteplanner.exceptions.AuthenticationFailedException;
 import org.example.touristrouteplanner.services.UserService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,8 +26,8 @@ public class AuthController {
             @Valid @RequestBody RegisterUserDto dto
     ) {
         ShowUserDto user = userService.register(dto);
-        String token = jwtService.generate(dto.getUsername());
-        return ResponseEntity.ok(Map.of("token", token, "user", user));
+        String token = jwtService.generate(dto.username());
+        return ResponseEntity.status(HttpStatus.OK).body(Map.of("token", token, "user", user));
     }
 
     @PostMapping("/login")

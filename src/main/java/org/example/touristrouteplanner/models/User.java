@@ -35,4 +35,10 @@ public class User {
     @OneToMany(mappedBy = "user")
     @Builder.Default
     private Set<LocationSet> locationSets = new LinkedHashSet<>();
+
+    public User(String email, String username, String password) {
+        this.email = email;
+        this.username = username;
+        this.password = password;
+    }
 }
