@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.example.touristrouteplanner.datastructures.GeocodeHit;
 import org.example.touristrouteplanner.datastructures.Leg;
 import org.example.touristrouteplanner.datastructures.OrsMatrix;
-import org.example.touristrouteplanner.exceptions.IllegalAddressException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;

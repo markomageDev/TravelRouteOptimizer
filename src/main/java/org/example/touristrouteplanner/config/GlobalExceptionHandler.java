@@ -2,97 +2,167 @@ package org.example.touristrouteplanner.config;
 
 import org.example.touristrouteplanner.datastructures.ErrorResponseDto;
 import org.example.touristrouteplanner.exceptions.*;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import org.springframework.web.util.HtmlUtils;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @ControllerAdvice
-public class GlobalExceptionHandler {
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 
     @ExceptionHandler(UserAlreadyExistsException.class)
-    public ResponseEntity<String> handleUserAlreadyExists(UserAlreadyExistsException ex) {
-        return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(ex.getMessage());
+    public ResponseEntity<String> handleUserAlreadyExists(
+            UserAlreadyExistsException ex,
+            WebRequest request
+    ) {
+        var errorResponseDto = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.CONFLICT.value(),
+                "CONFLICT",
+                ex.getMessage() != null ?  ex.getMessage() : "User already exists",
+                getRequestPath(request)
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(errorResponseDto.toString());
     }
 
     @ExceptionHandler(AuthenticationFailedException.class)
-    public ResponseEntity<String> handleAuthenticationFailed(AuthenticationFailedException ex) {
+    public ResponseEntity<ErrorResponseDto> handleAuthenticationFailed(
+            AuthenticationFailedException ex,
+            WebRequest request
+    ) {
+        var errorResponseDto = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.UNAUTHORIZED.value(),
+                "UNAUTHORIZED",
+                ex.getMessage() != null ?  ex.getMessage() : "Authentication failed",
+                getRequestPath(request)
+        );
+
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
-                .body(ex.getMessage());
+                .body(errorResponseDto);
     }
 
-    @ExceptionHandler(IllegalAddressException.class)
-    public ResponseEntity<String> handleIllegalAddress(IllegalAddressException ex) {
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(ex.getMessage());
-    }
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ErrorResponseDto> handleEntityNotFound(
+            EntityNotFoundException ex,
+            WebRequest request
+    ) {
+        var errorResponseDto = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.NOT_FOUND.value(),
+                "NOT_FOUND",
+                ex.getMessage() != null ? ex.getMessage() : "Entity not found",
+                getRequestPath(request)
+        );
 
-    @ExceptionHandler(PathNotFoundException.class)
-    public ResponseEntity<String> handlePathNotFound(PathNotFoundException ex) {
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(ex.getMessage());
-    }
-
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<String> handleUserNotFound(UserNotFoundException ex) {
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(ex.getMessage());
-    }
-
-    @ExceptionHandler(LocationNotFoundException.class)
-    public ResponseEntity<String> handleLocationNotFound(LocationNotFoundException ex) {
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(ex.getMessage());
+                .body(errorResponseDto);
     }
 
     @ExceptionHandler(UnauthorizedAccessException.class)
-    public ResponseEntity<String> handleUnauthorizedAccess(UnauthorizedAccessException ex) {
+    public ResponseEntity<ErrorResponseDto> handleUnauthorizedAccess(UnauthorizedAccessException ex) {
+
+        var errorResponseDto = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.FORBIDDEN.value(),
+                "FORBIDDEN",
+                ex.getMessage() != null ? ex.getMessage() : "Unauthorized access",
+                null
+        );
+
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
-                .body(ex.getMessage());
+                .body(errorResponseDto);
     }
 
-    @ExceptionHandler(DuplicatePathNameException.class)
-    public ResponseEntity<String> handleDuplicatePathName(DuplicatePathNameException ex) {
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(ex.getMessage());
-    }
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex,
+            HttpHeaders headers,
+            HttpStatusCode status,
+            WebRequest request
+    ) {
+        Map<String, String> fieldErrors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                fieldErrors.put(error.getField(), error.getDefaultMessage())
+        );
 
-    @ExceptionHandler(InsufficientLocationsException.class)
-    public ResponseEntity<String> handleInsufficientLocations(InsufficientLocationsException ex) {
+        String objectName = ex.getBindingResult().getObjectName();
+        String summaryMessage = "Validation failed for object: " + objectName;
+
+        ErrorResponseDto errorResponse = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "VALIDATION_FAILED",
+                summaryMessage,
+                fieldErrors,
+                getRequestPath(request)
+        );
+
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(ex.getMessage());
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorDto> handleValidation(MethodArgumentNotValidException ex) {
-        ErrorDto errorDto = new ErrorDto();
-        ex.getBindingResult().getFieldErrors()
-                .forEach(err -> errorDto.getErrors().put(err.getField(), err.getDefaultMessage()));
-        return ResponseEntity.badRequest().body(errorDto);
-    }
-
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<String> handleRuntimeException(RuntimeException ex) {
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An unexpected error occurred: " + ex.getMessage());
+                .body(errorResponse);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<String> handleException(Exception ex) {
+    public ResponseEntity<ErrorResponseDto> handleGlobalException(
+            Exception ex,
+            WebRequest request
+    ) {
+        var errorResponseDto = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                "INTERNAL_SERVER_ERROR",
+                ex.getMessage() != null ? ex.getMessage() : "An unexpected error occurred",
+                getRequestPath(request)
+        );
+
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body("An unexpected error occurred");
+                .body(errorResponseDto);
+    }
+
+    @ExceptionHandler(ErroneousInputException.class)
+    public ResponseEntity<ErrorResponseDto> handleErroneousInput(
+            ErroneousInputException ex,
+            WebRequest request
+    ) {
+
+        ErrorResponseDto errorResponse = new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "ERRONEOUS_INPUT",
+                ex.getMessage() != null ? ex.getMessage() : "Erroneous input provided",
+                getRequestPath(request)
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(errorResponse);
+    }
+
+    private String getRequestPath(WebRequest request) {
+        String description = request.getDescription(false);
+        String path = description.replace("uri=", "");
+
+        // Escapes characters like < to &lt; and > to &gt;
+        // This prevents XSS attacks
+        return HtmlUtils.htmlEscape(path);
     }
 }
