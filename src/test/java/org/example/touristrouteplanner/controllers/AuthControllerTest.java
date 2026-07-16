@@ -30,14 +30,7 @@ class AuthControllerTest {
 
     @BeforeEach
     void setUp() {
-        RegisterUserDto validRegisterDto = new RegisterUserDto();
-        validRegisterDto.setUsername("testuser");
-        validRegisterDto.setEmail("test@example.com");
-        validRegisterDto.setPassword("password123");
-
-        LoginUserDto validLoginDto = new LoginUserDto();
-        validLoginDto.setUsername("testuser");
-        validLoginDto.setPassword("password123");
+        // Setup mock behavior for userService and jwtService if needed
     }
 
     @Test

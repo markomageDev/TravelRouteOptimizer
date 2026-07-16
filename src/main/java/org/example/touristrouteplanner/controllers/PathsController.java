@@ -61,21 +61,20 @@ public class PathsController {
     public ResponseEntity<ShowLocationSetDto> addLocationToPath(
             @PathVariable Integer id,
             @RequestHeader("Authorization") String authHeader,
-            @Valid @RequestBody RegisterLocationDto registerLocationWithHotelsDto
+            @Valid @RequestBody CreateLocationDto createLocationDto
     ) {
         String username = extractUsernameFromAuthHeader(authHeader);
 
         var registerLocationDto = new CreateLocationDto(
-                registerLocationWithHotelsDto.address(),
-                registerLocationWithHotelsDto.locality(),
-                registerLocationWithHotelsDto.country()
+                createLocationDto.address(),
+                createLocationDto.locality(),
+                createLocationDto.country()
         );
 
         var updatedLocationSet = pathsService.addLocationToPath(
                 id,
                 registerLocationDto,
-                username,
-                registerLocationWithHotelsDto.searchHotels()
+                username
         );
 
         return ResponseEntity.ok(updatedLocationSet);

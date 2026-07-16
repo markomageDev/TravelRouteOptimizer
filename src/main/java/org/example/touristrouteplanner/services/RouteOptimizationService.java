@@ -1,5 +1,6 @@
 package org.example.touristrouteplanner.services;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.touristrouteplanner.client.OpenRouteServiceClient;
 import org.example.touristrouteplanner.exceptions.*;
@@ -31,13 +32,13 @@ public class RouteOptimizationService {
         var user = locationSet.getUser();
 
         if (locationIds == null || locationIds.size() < 2) {
-            throw new InsufficientLocationsException("at least two locations required");
+            throw new EntityNotFoundException("at least two locations required");
         }
         
         var locations = locationRepository.findAllById(locationIds);
         locations.sort(Comparator.comparingInt(l -> locationIds.indexOf(l.getId())));
         if (locations.size() != locationIds.size()) {
-            throw new LocationNotFoundException("some locations not found");
+            throw new EntityNotFoundException("some locations not found");
         }
         
         List<double[]> coords = new ArrayList<>(locations.size());

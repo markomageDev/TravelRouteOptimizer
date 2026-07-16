@@ -1,5 +1,6 @@
 package org.example.touristrouteplanner.client;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.touristrouteplanner.datastructures.GeocodeHit;
 import org.example.touristrouteplanner.datastructures.Leg;
@@ -80,7 +81,7 @@ public class OpenRouteServiceClient {
         JsonNode features = root.path("features");
 
         if (!features.isArray() || features.isEmpty()) {
-            throw new IllegalAddressException("No geocode results for: " + queryDesc);
+            throw new EntityNotFoundException("No geocode results for: " + queryDesc);
         }
 
         JsonNode node = features.get(0);

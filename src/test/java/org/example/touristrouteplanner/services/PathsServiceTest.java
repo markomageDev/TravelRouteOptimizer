@@ -1,5 +1,6 @@
 package org.example.touristrouteplanner.services;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.example.touristrouteplanner.client.OpenRouteServiceClient;
 import org.example.touristrouteplanner.datastructures.*;
 import org.example.touristrouteplanner.datastructures.register.*;
@@ -56,9 +57,6 @@ class PathsServiceTest {
     private OpenRouteServiceClient orsClient;
 
     @Mock
-    private HotelService hotelService;
-
-    @Mock
     private LocationSetMapper locationSetMapper;
 
     @Mock
@@ -95,7 +93,7 @@ class PathsServiceTest {
                 .thenReturn(true);
 
         // Act & Assert
-        assertThrows(DuplicatePathNameException.class,
+        assertThrows(EntityNotFoundException.class,
             () -> pathsService.createPath(createPathDto, "testuser"));
         verify(locationSetRepository, never()).save(any(LocationSet.class));
     }
@@ -108,7 +106,7 @@ class PathsServiceTest {
         when(userRepository.findByUsername("nonexistent")).thenReturn(null);
 
         // Act & Assert
-        assertThrows(UserNotFoundException.class,
+        assertThrows(EntityNotFoundException.class,
             () -> pathsService.createPath(createPathDto, "nonexistent"));
         verify(locationSetRepository, never()).save(any(LocationSet.class));
     }
@@ -133,7 +131,7 @@ class PathsServiceTest {
                 .thenReturn(false);
 
         // Act & Assert
-        assertThrows(PathNotFoundException.class,
+        assertThrows(EntityNotFoundException.class,
             () -> pathsService.deletePath(999, "testuser"));
         verify(locationSetRepository, never()).deleteById(any());
     }
@@ -152,7 +150,7 @@ class PathsServiceTest {
         when(locationSetRepository.findById(1)).thenReturn(Optional.of(locationSetWithOneLocation));
 
         // Act & Assert
-        assertThrows(InsufficientLocationsException.class,
+        assertThrows(EntityNotFoundException.class,
             () -> pathsService.optimizePath(1, "testuser"));
     }
 
@@ -170,7 +168,7 @@ class PathsServiceTest {
         when(locationSetRepository.findById(1)).thenReturn(Optional.of(emptyLocationSet));
 
         // Act & Assert
-        assertThrows(InsufficientLocationsException.class,
+        assertThrows(EntityNotFoundException.class,
             () -> pathsService.optimizePath(1, "testuser"));
     }
 
@@ -180,7 +178,7 @@ class PathsServiceTest {
         when(locationSetRepository.findById(999)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(PathNotFoundException.class,
+        assertThrows(EntityNotFoundException.class,
                 () -> pathsService.optimizePath(999, "testuser"));
     }
 
@@ -279,10 +277,10 @@ class PathsServiceTest {
                 new ShowLocationSetDto(1, "Trip", List.of())
         );
         when(locationMapper.toShowLocationDto(loc1)).thenReturn(
-                new ShowLocationDto(1, "Loc 1", "City", "Country", null, false, false)
+                new ShowLocationDto(1, "Loc 1", "City", "Country", null, false)
         );
         when(locationMapper.toShowLocationDto(loc2)).thenReturn(
-                new ShowLocationDto(2, "Loc 2", "City", "Country", null, false, false)
+                new ShowLocationDto(2, "Loc 2", "City", "Country", null, false)
         );
 
         // Act
@@ -384,58 +382,4 @@ class PathsServiceTest {
                 () -> pathsService.getLocationSet(1, "testuser"));
     }
 
-    /**
-     * Оптимізація з готелями
-     */
-    @Test
-    void testOptimizePathWithHotels() {
-        // Arrange
-        Location locWithHotels = Location.builder()
-                .id(1)
-                .address("Hotel Location")
-                .locality("Paris")
-                .searchHotels(true)
-                .build();
-
-        LocationSet locationSet = LocationSet.builder()
-                .id(1)
-                .user(testUser)
-                .name("Paris Trip")
-                .travelMode(PathType.DRIVING)
-                .locationIds(Arrays.asList(1, 2))
-                .build();
-
-        Path optimizedPath = Path.builder()
-                .id(1)
-                .user(testUser)
-                .locationSetId(1)
-                .totalDistanceMeters(100)
-                .totalDurationSeconds(10)
-                .orderPathSegIds(List.of(1))
-                .build();
-
-        HotelDto hotel = new HotelDto();
-        hotel.setName("Hotel Paris");
-
-        when(locationSetRepository.findById(1)).thenReturn(Optional.of(locationSet));
-        when(locationRepository.findById(1)).thenReturn(Optional.of(locWithHotels));
-        when(locationRepository.findById(2)).thenReturn(Optional.empty());
-        when(routeOptimizationService.createOptimizedPath(locationSet)).thenReturn(optimizedPath);
-        when(hotelService.searchHotelsInCity("Paris")).thenReturn(List.of(hotel));
-        when(pathMapper.toShowPathDto(any())).thenReturn(
-                new ShowPathDto(1, null, "Paris Trip", PathType.DRIVING, false, 100, 10, List.of())
-        );
-        when(locationSetMapper.toShowLocationSetDto(any())).thenReturn(
-                new ShowLocationSetDto(1, "Paris Trip", List.of())
-        );
-
-        // Act
-        PathResponseDto result = pathsService.optimizePath(1, "testuser");
-
-        // Assert
-        assertNotNull(result);
-        verify(hotelService, times(1)).searchHotelsInCity("Paris");
-    }
 }
-
-

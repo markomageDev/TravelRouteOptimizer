@@ -1,5 +1,6 @@
 package org.example.touristrouteplanner.services;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.example.touristrouteplanner.client.OpenRouteServiceClient;
 import org.example.touristrouteplanner.datastructures.*;
@@ -44,12 +45,12 @@ public class PathsService {
             String username
     ) {
         if (locationSetRepository.existsByNameAndUserUsername(createPathDto.name(), username)) {
-            throw new DuplicatePathNameException("Path with this name already exists");
+            throw new EntityNotFoundException("Path with this name already exists");
         }
 
         User user = userRepository.findByUsername(username);
         if (user == null) {
-            throw new UserNotFoundException("User not found");
+            throw new EntityNotFoundException("User not found");
         }
 
         var travelMode = PathType.valueOf(createPathDto.travelMode().toUpperCase());
@@ -71,7 +72,7 @@ public class PathsService {
             String username
     ) {
         if(!locationSetRepository.existsByIdAndUserUsername(pathId, username)) {
-            throw new PathNotFoundException("Path does not exist or does not belong to user");
+            throw new EntityNotFoundException("Path does not exist or does not belong to user");
         }
 
         locationSetRepository.deleteById(pathId);
@@ -83,18 +84,8 @@ public class PathsService {
             CreateLocationDto createLocationDto,
             String username
     ) {
-        return addLocationToPath(pathId, createLocationDto, username, false);
-    }
-
-    @Transactional
-    public ShowLocationSetDto addLocationToPath(
-            Integer pathId,
-            CreateLocationDto createLocationDto,
-            String username,
-            boolean searchHotels
-    ) {
         LocationSet locationSet = locationSetRepository.findById(pathId)
-                .orElseThrow(() -> new PathNotFoundException("Path not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Path not found"));
 
         if (!locationSet.getUser().getUsername().equals(username)) {
             throw new UnauthorizedAccessException("Path does not belong to user");
@@ -108,7 +99,7 @@ public class PathsService {
                 createLocationDto.country()
         );
         if (hit == null) {
-            throw new IllegalAddressException("Could not geocode address: " + createLocationDto.address() + ", " + createLocationDto.locality() + ", " + createLocationDto.country());
+            throw new EntityNotFoundException("Could not geocode address: " + createLocationDto.address() + ", " + createLocationDto.locality() + ", " + createLocationDto.country());
         }
 
         var location = locationRepository.findByLatitudeAndLongitude(
@@ -124,12 +115,9 @@ public class PathsService {
                     .latitude(BigDecimal.valueOf(hit.lat()))
                     .longitude(BigDecimal.valueOf(hit.lon()))
                     .favourite(false)
-                    .searchHotels(searchHotels)
                     .build();
             location = locationRepository.save(newLocation);
         } else {
-            log.info("📍 Location already exists, updating searchHotels flag to: {}", searchHotels);
-            location.setSearchHotels(searchHotels);
             location = locationRepository.save(location);
         }
 
@@ -146,7 +134,7 @@ public class PathsService {
             String username
     ) {
         LocationSet locationSet = locationSetRepository.findById(pathId)
-                .orElseThrow(() -> new PathNotFoundException("Path not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Path not found"));
 
         if (!locationSet.getUser().getUsername().equals(username)) {
             throw new UnauthorizedAccessException("Path does not belong to user");
@@ -166,7 +154,7 @@ public class PathsService {
             String username
     ) {
         LocationSet locationSet = locationSetRepository.findById(pathId)
-                .orElseThrow(() -> new PathNotFoundException("Path not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Path not found"));
 
         if (!locationSet.getUser().getUsername().equals(username)) {
             throw new UnauthorizedAccessException("Path does not belong to user");
@@ -181,14 +169,14 @@ public class PathsService {
             String username
     ) {
         var locationSet = locationSetRepository.findById(locationSetId)
-                .orElseThrow(() -> new PathNotFoundException("Path not found"));
+                .orElseThrow(() -> new EntityNotFoundException("Path not found"));
 
         if (!locationSet.getUser().getUsername().equals(username)) {
             throw new UnauthorizedAccessException("Path does not belong to user");
         }
 
         if (locationSet.getLocationIds().size() < 2) {
-            throw new InsufficientLocationsException("Need at least 2 locations to optimize");
+            throw new EntityNotFoundException("Need at least 2 locations to optimize");
         }
 
         pathsRepository.deleteAllByLocationSetId(locationSetId);

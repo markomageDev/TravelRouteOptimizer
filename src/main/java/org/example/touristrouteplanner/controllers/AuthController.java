@@ -2,6 +2,7 @@ package org.example.touristrouteplanner.controllers;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.example.touristrouteplanner.datastructures.auth.JwtResponseDto;
 import org.example.touristrouteplanner.datastructures.auth.LoginUserDto;
 import org.example.touristrouteplanner.datastructures.response.ShowUserDto;
 import org.example.touristrouteplanner.datastructures.auth.RegisterUserDto;
@@ -22,20 +23,24 @@ public class AuthController {
     private final JwtService jwtService;
 
     @PostMapping("/register")
-    public ResponseEntity<Map<String, Object>> register(
+    public ResponseEntity<JwtResponseDto> register(
             @Valid @RequestBody RegisterUserDto dto
     ) {
-        ShowUserDto user = userService.register(dto);
+        userService.register(dto);
         String token = jwtService.generate(dto.username());
-        return ResponseEntity.status(HttpStatus.OK).body(Map.of("token", token, "user", user));
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(new JwtResponseDto(token));
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(
+    public ResponseEntity<JwtResponseDto> login(
             @Valid @RequestBody LoginUserDto dto
     ) {
         String token = userService.login(dto);
-        return ResponseEntity.ok(Map.of("token", token));
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(new JwtResponseDto(token));
     }
 
     @GetMapping("/me")

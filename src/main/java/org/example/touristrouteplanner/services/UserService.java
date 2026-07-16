@@ -23,7 +23,7 @@ public class UserService {
     private final JwtService jwtService;
 
     @Transactional
-    public ShowUserDto register(RegisterUserDto dto) {
+    public void register(RegisterUserDto dto) {
         String username = dto.username();
         String email = dto.email();
 
@@ -35,11 +35,9 @@ public class UserService {
             throw new UserAlreadyExistsException("Email already in use");
         }
 
-        var user = userRepository.save(
+        userRepository.save(
                 new User(email, username, encoder.encode(dto.password()))
         );
-
-        return userMapper.toShowUserDto(user);
     }
 
     public String login(LoginUserDto loginUserDto) {

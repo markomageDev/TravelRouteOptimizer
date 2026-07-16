@@ -11,7 +11,6 @@ import java.util.List;
 @Setter
 @Entity
 @Table(name = "paths")
-@Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class Path {
